@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volleyball Team Generator</title>
+<style>
+  :root {
+    --primary: #00f5d4;
+    --secondary: #00bbf9;
+    --bg: #0a0a0a;
+    --card-bg: #121212;
+    --text: #e0e0e0;
+    --accent: #00f5d4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    background: radial-gradient(circle at top left, #1a1a1a, #000);
+    color: var(--text);
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  .container {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0, 245, 212, 0.15);
+    padding: 30px;
+    max-width: 1100px;
+    width: 100%;
+    border: 1px solid rgba(0, 245, 212, 0.15);
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--accent);
+    font-size: 2rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
+  }
+
+  p {
+    text-align: center;
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 25px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  label {
+    font-weight: 600;
+    color: var(--primary);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 100px;
+    background: #1a1a1a;
+    border: 1px solid rgba(0, 245, 212, 0.25);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px;
+    resize: vertical;
+    transition: 0.3s;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(0, 245, 212, 0.3);
+  }
+
+  .controls {
+    margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  select, button {
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 16px;
+    transition: 0.3s;
+  }
+
+  select {
+    background: #1a1a1a;
+    color: var(--text);
+    border: 1px solid rgba(0, 245, 212, 0.3);
+  }
+
+  button {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border: none;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.4);
+  }
+
+  button:hover {
+    box-shadow: 0 0 20px rgba(0, 245, 212, 0.8);
+    transform: translateY(-2px);
+  }
+
+  .output { margin-top: 25px; }
+
+  .team {
+    background: #101010;
+    border: 1px solid rgba(0, 245, 212, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.05);
+  }
+
+  .team h3 {
+    color: var(--accent);
+    margin: 0 0 10px 0;
+    text-shadow: 0 0 5px rgba(0, 245, 212, 0.3);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  th {
+    background: rgba(0, 245, 212, 0.05);
+    color: var(--accent);
+  }
+
+  .error {
+    background: rgba(255, 60, 60, 0.1);
+    color: #ff8080;
+    border: 1px solid rgba(255, 60, 60, 0.2);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 15px;
+  }
+
+  .leftovers {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 245, 212, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 15px;
+  }
+
+  .leftovers h3 {
+    margin-top: 0;
+    color: var(--primary);
+    text-shadow: 0 0 5px rgba(0, 245, 212, 0.3);
+  }
+
+  .role-leftover {
+    margin-bottom: 8px;
+    color: #ccc;
+  }
+
+  .role-leftover strong {
+    color: var(--accent);
+    text-transform: capitalize;
+  }
+
+  @media (max-width: 600px) {
+    .controls { flex-direction: column; align-items: stretch; }
+    button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏐 Team Shuffle Generator</h1>
+    <p>Enter players per role, choose how many teams to generate, and click “Generate.”</p>
+
+    <div class="grid">
+      <div>
+        <label>Setter (1 per team)</label>
+        <textarea id="setter"></textarea>
+      </div>
+      <div>
+        <label>Libero (1 per team)</label>
+        <textarea id="libero"></textarea>
+      </div>
+      <div>
+        <label>Opposite Hitter (1 per team)</label>
+        <textarea id="opposite"></textarea>
+      </div>
+      <div>
+        <label>Outside Hitter (2 per team)</label>
+        <textarea id="outside"></textarea>
+      </div>
+      <div>
+        <label>Middle Blocker (2 per team)</label>
+        <textarea id="middle"></textarea>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label>Number of Teams:</label>
+        <select id="numTeams"></select>
+      </div>
+      <button id="generateBtn">Generate Teams</button>
+    </div>
+
+    <div id="output" class="output"></div>
+  </div>
+
+<script>
+const requirements = {
+  setter: 1,
+  libero: 1,
+  opposite: 1,
+  outside: 2,
+  middle: 2
+};
+
+// Populate dropdown dynamically up to 20
+const teamSelect = document.getElementById("numTeams");
+for (let i = 1; i <= 20; i++) {
+  const opt = document.createElement("option");
+  opt.value = i;
+  opt.textContent = `${i} Team${i > 1 ? "s" : ""}`;
+  teamSelect.appendChild(opt);
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function getPlayers(roleId) {
+  const val = document.getElementById(roleId).value.trim();
+  return val ? val.split("\n").map(v => v.trim()).filter(Boolean) : [];
+}
+
+function generateTeams() {
+  const numTeams = parseInt(document.getElementById("numTeams").value);
+  const output = document.getElementById("output");
+  output.innerHTML = "";
+
+  const players = {};
+  for (const role in requirements) {
+    players[role] = getPlayers(role);
+    if (players[role].length < requirements[role] * numTeams) {
+      output.innerHTML = `<div class="error">❌ Not enough players for <strong>${role}</strong>.<br>
+        Need ${requirements[role] * numTeams}, but only ${players[role].length} provided.</div>`;
+      return;
+    }
+  }
+
+  for (const role in players) shuffle(players[role]);
+
+  const teams = [];
+  for (let t = 0; t < numTeams; t++) {
+    const team = [];
+    for (const role in requirements) {
+      const need = requirements[role];
+      const selected = players[role].splice(0, need);
+      team.push(...selected.map(p => ({ name: p, role })));
+    }
+    teams.push(team);
+  }
+
+  teams.forEach((team, i) => {
+    const rows = team.map((p, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${p.name}</td>
+        <td>${p.role}</td>
+      </tr>`).join("");
+    output.innerHTML += `
+      <div class="team">
+        <h3>🏆 Team ${i + 1}</h3>
+        <table>
+          <thead><tr><th>#</th><th>Player</th><th>Role</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  });
+
+  let leftovers = "";
+  for (const role in players) {
+    if (players[role].length > 0) {
+      leftovers += `<div class="role-leftover"><strong>${role}</strong>: ${players[role].join(", ")}</div>`;
+    }
+  }
+
+  if (leftovers) {
+    output.innerHTML += `
+      <div class="leftovers">
+        <h3>🧾 Leftover Players</h3>
+        ${leftovers}
+      </div>`;
+  }
+}
+
+document.getElementById("generateBtn").addEventListener("click", generateTeams);
+</script>
+</body>
+</html>
